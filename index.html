@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>For Sara</title>
+    <style>
+        /* =========================================
+           CORE VARIABLES & TYPOGRAPHY
+        ========================================= */
+        :root {
+            --bg-dark: #060205; /* Deep Midnight Rose Black */
+            --bg-card: rgba(253, 244, 245, 0.04);
+            --border-glow: rgba(244, 63, 94, 0.18); /* Soft Crimson Glow */
+            --border-hover: rgba(244, 63, 94, 0.5);
+            --accent-rose: #f43f5e;
+            --accent-gold: #fbbf24;
+            --text-main: #fff1f2;
+            --text-muted: #fda4af;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow: hidden;
+            position: fixed;
+            -webkit-text-size-adjust: 100%;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        /* =========================================
+           AMBIENT BACKGROUND ENVIRONMENT
+        ========================================= */
+        #aurora-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 15% 25%, rgba(159, 18, 57, 0.25) 0%, transparent 55%),
+                radial-gradient(circle at 85% 75%, rgba(251, 191, 36, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, #0d040a 0%, var(--bg-dark) 100%);
+            filter: blur(30px);
+            animation: auroraBreathe 14s infinite alternate ease-in-out;
+        }
+
+        #starfield {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            animation: starTwinkle var(--dur) infinite alternate ease-in-out;
+        }
+
+        .heart-particle {
+            position: absolute;
+            color: rgba(244, 63, 94, 0.28);
+            font-size: var(--size);
+            pointer-events: none;
+            animation: heartFloat var(--dur) infinite linear;
+        }
+
+        @keyframes auroraBreathe {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+            100% { transform: scale(1.06) rotate(2deg); opacity: 1; }
+        }
+
+        @keyframes starTwinkle {
+            0% { opacity: 0.1; transform: scale(0.7); }
+            100% { opacity: 0.9; transform: scale(1.3); mix-blend-mode: overlay; }
+        }
+
+        @keyframes heartFloat {
+            0% { transform: translateY(100vh) scale(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1) rotate(360deg); opacity: 0; }
+        }
+
+        /* =========================================
+           SCROLLBARS & CONTENT CONTAINERS (NEW)
+        ========================================= */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-glow);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-hover);
+        }
+
+        .scroll-box {
+            width: 100%;
+            max-width: 310px;
+            max-height: 55dvh; /* Limits height, forces scroll if exceeded */
+            overflow-y: auto;
+            overflow-x: hidden;
+            margin-bottom: 24px;
+            padding-right: 12px;
+            overscroll-behavior: contain; /* Prevents accidental page refresh pulls */
+        }
+
+        /* =========================================
+           GLOBAL STRUCTURE & MOBILE CONTAINERS
+        ========================================= */
+        .section {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.97);
+            transition: opacity 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1;
+            width: 100%;
+            height: 100dvh;
+        }
+
+        .section.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+            background: linear-gradient(to bottom, #ffffff 40%, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @media (min-width: 380px) {
+            h1 { font-size: 2.1rem; }
+        }
+
+        p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            width: 100%;
+            max-width: 310px;
+            margin-bottom: 28px;
+            font-weight: 400;
+        }
+
+        /* =========================================
+           PREMIUM GLASSMORPHISM UI ELEMENTS
+        ========================================= */
+        button {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            color: var(--text-main);
+            padding: 14px 34px;
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 4px 24px rgba(6, 2, 5, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            min-height: 48px;
+        }
+
+        button:hover,
+        button:active {
+            background: rgba(244, 63, 94, 0.12);
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(244, 63, 94, 0.25);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        input[type="text"] {
+            background: rgba(255, 255, 255, 0.02);
+            border: none;
+            border-bottom: 1.5px solid var(--border-glow);
+            color: white;
+            font-size: 1.15rem;
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 24px;
+            outline: none;
+            width: 80%;
+            max-width: 200px;
+            letter-spacing: 2px;
+            transition: border-color 0.4s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-rose);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================
+           SECTION 2: TERMINAL BOOT DESIGN
+        ========================================= */
+        .terminal-box {
+            width: 100%;
+            max-width: 290px;
+            text-align: left;
+            background: rgba(6, 2, 5, 0.7);
+            border: 1px solid var(--border-glow);
+            padding: 18px;
+            border-radius: 16px;
+            font-family: SFMono-Regular, Consolas, monospace;
+            font-size: 0.8rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            min-height: 230px;
+        }
+
+        .boot-line {
+            color: #fecdd3;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        /* =========================================
+           SECTION 3: TYPEWRITER WRAPPER
+        ========================================= */
+        #typewriter-text {
+            font-size: 1rem;
+            width: 100%;
+            line-height: 1.7;
+            font-weight: 300;
+            text-align: center;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1rem;
+            background: var(--accent-rose);
+            margin-left: 2px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* =========================================
+           SECTION 4: CINEMATIC INSTAGRAM CARDS
+        ========================================= */
+        .photo-stack {
+            position: relative;
+            width: 85vw;
+            max-width: 285px;
+            height: 52dvh;
+            max-height: 380px;
+            margin-bottom: 24px;
+        }
+
+        .photo-card {
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            transform: scale(0.92) rotate(-2deg);
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .photo-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 35%, rgba(6, 2, 5, 0.9) 95%);
+        }
+
+        .photo-card.show {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+            z-index: 5;
+        }
+
+        .photo-caption {
+            position: absolute;
+            bottom: 20px;
+            left: 16px;
+            right: 16px;
+            text-align: center;
+            color: #fff1f2;
+            font-size: 0.88rem;
+            font-style: italic;
+            font-weight: 300;
+            z-index: 6;
+            opacity: 0;
+            transition: opacity 0.4s ease 0.3s;
+        }
+
+        .photo-card.show .photo-caption {
+            opacity: 1;
+        }
+
+        /* =========================================
+           SECTION 5: SKY POETRY CONSTELLATION
+        ========================================= */
+        .poetry-star {
+            position: absolute;
+            width: 44px; 
+            height: 44px;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 10%, transparent 60%);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translate(-50%, -50%);
+        }
+
+        .poetry-star::after {
+            content: '';
+            width: 7px;
+            height: 7px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 14px #fff, 0 0 4px var(--accent-rose);
+            transition: transform 0.3s;
+        }
+
+        .poetry-star:hover::after,
+        .poetry-star:active::after {
+            transform: scale(1.6);
+        }
+
+        .poetry-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 2, 5, 0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            z-index: 100;
+            padding: 24px;
+        }
+
+        .poetry-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #poetry-content {
+            font-size: 1.05rem;
+            width: 100%;
+            max-width: 290px;
+            line-height: 1.8;
+            white-space: pre-line;
+            font-weight: 300;
+            margin-bottom: 36px;
+            background: linear-gradient(to bottom, #ffffff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* =========================================
+           SECTION 6: ACHIEVEMENT BADGES
+        ========================================= */
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 12px;
+            width: 100%;
+            max-width: 290px;
+            margin-bottom: 28px;
+            justify-content: center;
+        }
+
+        .badge-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            padding: 16px 10px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transform: translateY(14px);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+
+        .badge-card.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .badge-icon {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .badge-title {
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: #ffe4e6;
+            line-height: 1.4;
+        }
+
+        /* =========================================
+           SECTION 8: MINIMALIST GAME LOOP
+        ========================================= */
+        #game-area {
+            width: 100%;
+            max-width: 300px;
+            height: 250px;
+            position: relative;
+            margin-top: 10px;
+            background: rgba(255,255,255,0.01);
+            border-radius: 20px;
+            border: 1px dashed var(--border-glow);
+            overflow: hidden;
+        }
+
+        #catch-orb {
+            width: 48px;
+            height: 48px;
+            background: radial-gradient(circle, #ffffff 10%, rgba(244, 63, 94, 0.4) 60%, transparent 100%);
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.6);
+            transform: translate(126px, 100px);
+            touch-action: none;
+        }
+
+        #catch-orb::after {
+            content: '✨';
+            font-size: 0.95rem;
+        }
+
+        /* =========================================
+           SECTION 9: SYSTEM EASTER EGGS
+        ========================================= */
+        .easter-trigger {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 36px;
+            height: 36px;
+            opacity: 0.25;
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: opacity 0.3s;
+        }
+
+        .easter-trigger:hover,
+        .easter-trigger:active {
+            opacity: 0.8;
+        }
+
+        #easter-egg-notification {
+            position: fixed;
+            top: env(safe-area-inset-top, 24px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-50px);
+            background: rgba(6, 2, 5, 0.85);
+            border: 1px solid var(--border-hover);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            pointer-events: none;
+            width: max-content;
+            color: #fff1f2;
+        }
+
+        #easter-egg-notification.popup {
+            opacity: 1;
+            transform: translateX(-50%) translateY(20px);
+        }
+
+        /* =========================================
+           SECTION 10: CONSTELLATION ENGINE
+        ========================================= */
+        .constellation-node {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: all 3s cubic-bezier(0.215, 0.610, 0.355, 1);
+        }
+
+        #final-sky {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        #final-msg-node {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.4rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            opacity: 0;
+            transition: opacity 2.5s ease;
+            color: var(--text-main);
+            text-shadow: 0 0 15px rgba(244, 63, 94, 0.6);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="aurora-bg"></div>
+    <div id="starfield"></div>
+    <div id="easter-egg-notification">✨ Easter Egg Found: Secret smile added.</div>
+    <div class="easter-trigger" onclick="discoverEasterEgg()">🌙</div>
+
+    <section id="sec-1" class="section active">
+        <h1>Hello, Sara.</h1>
+        <p>Can I borrow just 3 minutes of your smile tonight? 😊</p>
+        <div style="display: flex; gap: 12px; justify-content: center; align-items: center; position: relative; min-height: 80px; width: 100%;">
+            <button onclick="goTo(2)">Yes</button>
+            <button id="no-btn">No</button>
+        </div>
+    </section>
+
+    <section id="sec-2" class="section">
+        <div class="terminal-box" id="terminal"></div>
+    </section>
+
+    <section id="sec-3" class="section">
+        <div class="scroll-box">
+            <div id="typewriter-text"></div>
+        </div>
+        <button id="btn-sec-3" class="hidden" onclick="goTo(4)">View Project</button>
+    </section>
+
+    <section id="sec-4" class="section">
+        <p style="margin-bottom: 16px; font-size: 0.85rem;">Tap the frame to step through</p>
+        <div class="photo-stack" id="photo-stack-container"></div>
+        <button id="btn-sec-4" class="hidden" onclick="goTo(5)">Continue</button>
+    </section>
+
+    <section id="sec-5" class="section">
+        <h1>Sky Whispers</h1>
+        <p>Tap the structural stars to assemble the missing pieces.</p>
+        <div id="star-field" style="position: relative; width: 100%; height: 45dvh;"></div>
+
+        <div id="poetry-modal" class="poetry-modal">
+            <div id="poetry-content"></div>
+            <button onclick="closePoetry()">Return</button>
+        </div>
+        <button id="btn-sec-5" class="hidden" onclick="goTo(6)">Proceed</button>
+    </section>
+
+    <section id="sec-6" class="section">
+        <h1 style="margin-bottom: 24px;">System Metrics</h1>
+        <div class="badge-grid" id="badge-grid-container">
+            <div class="badge-card"><span class="badge-icon">🎧</span><span class="badge-title">Professional Listener</span></div>
+            <div class="badge-card"><span class="badge-icon">🤷‍♀️</span><span class="badge-title">Certified Forgetful Human 😂</span></div>
+            <div class="badge-card"><span class="badge-icon">🌤️</span><span class="badge-title">Mood Improver</span></div>
+            <div class="badge-card"><span class="badge-icon">✨</span><span class="badge-title">Smile Restorer</span></div>
+        </div>
+        <button onclick="goTo(7)">Unlock Vault</button>
+    </section>
+
+    <section id="sec-7" class="section">
+        <h1>Decryption Key</h1>
+        <p>Enter the name of the person who helped me look forward.</p>
+        <input type="text" id="password" autocomplete="off" placeholder="••••">
+        <button onclick="checkPassword()">Unlock</button>
+        <p id="pw-error" style="color: #fda4af; opacity: 0; transition: opacity 0.3s; margin-top: 16px; font-size: 0.85rem;">Access Rejected.</p>
+    </section>
+
+    <section id="sec-7-msg" class="section">
+        <h1 style="font-size: 1.4rem; margin-bottom: 20px;">Thank You</h1>
+        <div class="scroll-box">
+            <p style="text-align: left; font-size: 0.88rem; line-height: 1.8; color: var(--text-muted); margin-bottom: 0;">
+                ## A Little Thank You 🤍<br><br>
+                Before this website ends... <br>
+                There's something I wanted to say. <br>
+                Thank you.<br><br>
+                Not just for listening, but for genuinely understanding.<br>
+                You probably don't even realize it,<br>
+                but your words quietly helped me stop looking back<br>
+                and start looking ahead.<br>
+                And for that...<br>
+                I'll always be grateful.<br><br>
+                This website isn't here because I expect anything.<br>
+                I just wanted to give a genuinely good person a small reason to smile today.<br><br>
+                Besides...<br>
+                I still remember something you said.<br>
+                You called yourself...<br>
+                "Ordinary."<br><br>
+                Yeah...<br>
+                I still disagree, I mean...<br>
+                Would anyone spend hours building a custom website<br>
+                for someone ordinary?<br>
+                I don't think so. 😌<br><br>
+                So...<br>
+                Consider this website...<br>
+                Exhibit A.<br><br>
+                Now it's your turn.<br>
+                If this made you smile even once...<br>
+                Then every line of code,<br>
+                every bug,<br>
+                every animation,<br>
+                and every cup of coffee...<br>
+                Was completely worth it.<br><br>
+                (And if you didn't smile...<br>
+                Please don't tell me.<br>
+                I'd rather blame JavaScript. 😂)<br><br>
+                Take care, Sara. 🤍🌙
+            </p>
+        </div>
+        <button onclick="goTo(8)">Play Game</button>
+    </section>
+
+    <section id="sec-8" class="section">
+        <h1>Focus Loop</h1>
+        <p>Catch the moving spark just once to unlock the layout.</p>
+        <div id="game-area">
+            <div id="catch-orb" onclick="hitTarget()"></div>
+        </div>
+    </section>
+
+    <section id="sec-10" class="section">
+        <div id="final-typewriter" style="z-index: 10; max-width: 280px; line-height: 1.7; font-weight: 300; text-align: center;"></div>
+        <div id="final-sky"></div>
+        <div id="final-msg-node">Take Care 🌙</div>
+    </section>
+
+    <script>
+        /* =========================================
+           NATIVE AMBIENT PROCEDURAL AUDIO ENGINE
+        ========================================= */
+        const SoundEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+            play(type) {
+                this.init();
+                if (!this.ctx) return;
+                
+                const now = this.ctx.currentTime;
+                
+                switch (type) {
+                    case 'click':
+                        let osc1 = this.ctx.createOscillator();
+                        let gain1 = this.ctx.createGain();
+                        osc1.type = 'sine';
+                        osc1.frequency.setValueAtTime(620, now); 
+                        osc1.frequency.exponentialRampToValueAtTime(900, now + 0.05);
+                        gain1.gain.setValueAtTime(0.25, now); 
+                        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                        osc1.connect(gain1);
+                        gain1.connect(this.ctx.destination);
+                        osc1.start(now);
+                        osc1.stop(now + 0.06);
+                        break;
+                        
+                    case 'typewriter':
+                        let osc2 = this.ctx.createOscillator();
+                        let gain2 = this.ctx.createGain();
+                        osc2.type = 'triangle';
+                        osc2.frequency.setValueAtTime(1500 + Math.random() * 500, now);
+                        gain2.gain.setValueAtTime(0.16, now); 
+                        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+                        osc2.connect(gain2);
+                        gain2.connect(this.ctx.destination);
+                        osc2.start(now);
+                        osc2.stop(now + 0.025);
+                        break;
+                        
+                    case 'chime':
+                        let osc3 = this.ctx.createOscillator();
+                        let gain3 = this.ctx.createGain();
+                        osc3.type = 'sine';
+                        osc3.frequency.setValueAtTime(880, now); 
+                        osc3.frequency.exponentialRampToValueAtTime(1318.51, now + 0.15); 
+                        gain3.gain.setValueAtTime(0.35, now); 
+                        gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+                        osc3.connect(gain3);
+                        gain3.connect(this.ctx.destination);
+                        osc3.start(now);
+                        osc3.stop(now + 0.7);
+                        break;
+
+                    case 'error':
+                        let osc4 = this.ctx.createOscillator();
+                        let gain4 = this.ctx.createGain();
+                        osc4.type = 'sawtooth';
+                        osc4.frequency.setValueAtTime(190, now);
+                        osc4.frequency.linearRampToValueAtTime(120, now + 0.3);
+                        gain4.gain.setValueAtTime(0.25, now);
+                        gain4.gain.linearRampToValueAtTime(0.001, now + 0.3);
+                        osc4.connect(gain4);
+                        gain4.connect(this.ctx.destination);
+                        osc4.start(now);
+                        osc4.stop(now + 0.3);
+                        break;
+                        
+                    case 'success':
+                        const notes = [523.25, 659.25, 783.99, 1046.50]; 
+                        notes.forEach((freq, index) => {
+                            let osc = this.ctx.createOscillator();
+                            let gain = this.ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, now + index * 0.07);
+                            gain.gain.setValueAtTime(0.2, now + index * 0.07);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.07 + 0.45);
+                            osc.connect(gain);
+                            gain.connect(this.ctx.destination);
+                            osc.start(now + index * 0.07);
+                            osc.stop(now + index * 0.07 + 0.45);
+                        });
+                        break;
+                }
+            }
+        };
+
+        /* =========================================
+           GLOBAL LOGIC ENGINE & APP CONFIG
+        ========================================= */
+        const sections = document.querySelectorAll('.section');
+
+        function goTo(targetSection) {
+            SoundEngine.play('click');
+            sections.forEach(s => s.classList.remove('active'));
+            const target = document.getElementById(`sec-${targetSection}`);
+            if (target) target.classList.add('active');
+
+            if (targetSection === 2) executeBootSequence();
+            if (targetSection === 3) executeTypewriterStory();
+            if (targetSection === 4) renderPhotoCards();
+            if (targetSection === 5) renderPoetryStars();
+            if (targetSection === 6) triggerBadgeAnimations();
+            if (targetSection === 8) startupGameLoop();
+            if (targetSection === 10) executeCinematicOutro();
+        }
+
+        window.addEventListener('click', () => SoundEngine.init(), { once: true });
+        window.addEventListener('touchstart', () => SoundEngine.init(), { once: true });
+
+        const starfield = document.getElementById('starfield');
+        for (let i = 0; i < 55; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = (Math.random() * 2 + 1) + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.setProperty('--dur', (Math.random() * 3 + 1.5) + 's');
+            starfield.appendChild(star);
+        }
+        for (let i = 0; i < 8; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            heart.innerHTML = Math.random() > 0.5 ? '💖' : '🌸';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.setProperty('--size', (Math.random() * 10 + 12) + 'px');
+            heart.style.setProperty('--dur', (Math.random() * 6 + 8) + 's');
+            heart.style.animationDelay = (Math.random() * -10) + 's';
+            starfield.appendChild(heart);
+        }
+
+        /* =========================================
+           SECTION 1: SMART ESCAPING NO BUTTON
+        ========================================= */
+        const noBtn = document.getElementById('no-btn');
+        let escapeIteration = 0;
+
+        noBtn.addEventListener('mouseover', alterNoPosition);
+        noBtn.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            alterNoPosition();
+        });
+
+        function alterNoPosition() {
+            SoundEngine.play('typewriter');
+            if (escapeIteration < 3) {
+                const xRange = Math.random() * 100 - 50;
+                const yRange = Math.random() * 60 - 30;
+                noBtn.style.transform = `translate(${xRange}px, ${yRange}px)`;
+                escapeIteration++;
+            } else {
+                noBtn.style.transform = 'translate(0px, 0px)';
+                noBtn.style.opacity = '0.4';
+                noBtn.innerText = 'Fine, yes';
+                noBtn.onclick = () => goTo(2);
+            }
+        }
+
+        /* =========================================
+           SECTION 2: TERMINAL CHAR-BY-CHAR ENGINE
+        ========================================= */
+        async function executeBootSequence() {
+            const terminal = document.getElementById('terminal');
+            terminal.innerHTML = '';
+            const metrics = [
+                "root@system:~# search --identity sara",
+                "Target located: Karachi, PK",
+                "Loading premium aesthetics...",
+                "Scanning structural integrity...",
+                "Smile index: Perfect ✔",
+                "Health metrics: Fever clear ✔",
+                "Memory index: Buffering... 😂",
+                "Execution sequence: Initialized."
+            ];
+
+            for (let idx = 0; idx < metrics.length; idx++) {
+                const textLine = metrics[idx];
+                const row = document.createElement('div');
+                row.className = 'boot-line';
+                terminal.appendChild(row);
+
+                for (let charIdx = 0; charIdx < textLine.length; charIdx++) {
+                    row.innerText += textLine.charAt(charIdx);
+                    SoundEngine.play('typewriter');
+                    await new Promise(res => setTimeout(res, 18));
+                }
+                await new Promise(res => setTimeout(res, 180));
+            }
+            setTimeout(() => goTo(3), 1000);
+        }
+
+        /* =========================================
+           SECTION 3: PURE ASYNC TYPEWRITER EFFECT
+        ========================================= */
+        const conceptualLines = [
+            "You know...",
+            "I almost used a template.",
+            "It would've been easier.",
+            "Much easier.",
+            "But then I remembered...",
+            "\"Tumhe khud ko ordinary bolne ka koi haq nahi hai.\"",
+            "And I realized...",
+            "An ordinary website...",
+            "Would never suit someone who isn't ordinary.",
+            "So I built this instead.",
+            "One line at a time.",
+            "One animation at a time.",
+            "One smile at a time. 🌙"
+        ];
+
+        async function executeTypewriterStory() {
+            const container = document.getElementById('typewriter-text');
+            container.innerHTML = '<span id="text-sink"></span><span class="cursor"></span>';
+            const sink = document.getElementById('text-sink');
+
+            for (let i = 0; i < conceptualLines.length; i++) {
+                let currentLine = conceptualLines[i];
+                for (let j = 0; j < currentLine.length; j++) {
+                    sink.innerHTML += currentLine.charAt(j);
+                    SoundEngine.play('typewriter');
+                    await new Promise(res => setTimeout(res, 35));
+                }
+                await new Promise(res => setTimeout(res, 800));
+                if (i < conceptualLines.length - 1) sink.innerHTML += '<br><br>';
+            }
+            document.getElementById('btn-sec-3').classList.remove('hidden');
+        }
+
+        /* =========================================
+           SECTION 4: PINTEREST-INSPIRED CARD DECK
+        ========================================= */
+        const photoManifest = [
+            { src: 'img/img1.jpeg', tag: 'Some smiles never need filters.' },
+            { src: 'img/img2.jpeg', tag: 'If clean aesthetics were a person.' },
+            { src: 'img/img3.jpeg', tag: 'This specific look deserved its own domain.' },
+            { src: 'img/img4.jpeg', tag: 'Unapologetically elegant.' },
+            { src: 'img/img5.jpeg', tag: 'Catching expressions perfectly.' },
+            { src: 'img/img6.jpeg', tag: 'A rare posture of quiet composure.' },
+            { src: 'img/img7.jpeg', tag: 'Standard premium configuration.' },
+            { src: 'img/img8.jpeg', tag: 'The definition of a balanced presence.' },
+            { src: 'img/img9.jpeg', tag: 'If clarity had a default avatar.' }
+        ];
+
+        let internalPhotoIndex = 0;
+        function renderPhotoCards() {
+            const frame = document.getElementById('photo-stack-container');
+            frame.innerHTML = '';
+
+            let structuralCard = document.createElement('div');
+            structuralCard.className = 'photo-card';
+            structuralCard.style.backgroundImage = `linear-gradient(to bottom, transparent, rgba(6,2,5,0.95)), url('${photoManifest[internalPhotoIndex].src}'), linear-gradient(135deg, #1f0717, #060205)`;
+
+            let captionText = document.createElement('div');
+            captionText.className = 'photo-caption';
+            captionText.innerText = photoManifest[internalPhotoIndex].tag;
+
+            structuralCard.appendChild(captionText);
+            frame.appendChild(structuralCard);
+
+            setTimeout(() => structuralCard.classList.add('show'), 50);
+
+            structuralCard.onclick = () => {
+                SoundEngine.play('click');
+                structuralCard.classList.remove('show');
+                setTimeout(() => {
+                    internalPhotoIndex++;
+                    if (internalPhotoIndex < photoManifest.length) {
+                        renderPhotoCards();
+                    } else {
+                        frame.style.display = 'none';
+                        document.getElementById('btn-sec-4').classList.remove('hidden');
+                    }
+                }, 600);
+            };
+        }
+
+        /* =========================================
+           SECTION 5: ORIGINAL SKY POEMS
+        ========================================= */
+        const structuredPoems = [
+            "Sara, falak pe chand bhi tanha nazar aaya,\nTera jo zikr chheda, har sitara muskuraaya. ✨",
+            "Sitare ginne baithi thi badi tawajjo se,\nDo sitare gine... phir wajah hi bhool gayi. 😂",
+            "Falak pe chand ne jab tera tazkira likha,\nHar ek sitare ne \"Sara\" ka naam dua likha.",
+            "Falak bhi roz tere husn ka qail sa lage,\nYe chand kis liye har raat beqarar lage.",
+            "Tere pyaar ka kya hisaab du, Teri mohabbat ko kya khitaab du..\nKoi acha sa phool hota toh\" Tumher zarur pesh karte...\nMagar jo khud hi gulaab ho usey kya\nGulaab du.....\".",
+            "Sukoon milta hai tere paas aakar jo milta kisi aur se nahi,\nIshq hai ya kuch aur nahi maloom magar jo tujhse hai wo kisi aur se nahi.",
+            "Kaash tu Chand aur mai Sitara hota,\nAsmaan mai ashiyana sirf humara hota,\nLog tujhe dekhte lekin durr se\nPar pass se dekhne ka haq sirf humara hota...",
+            "Not all structures are built of steel.\nSome are put together out of pure patience,\nquiet attention,\nand simply knowing someone will not look away.",
+            "I was going to write an entire complex poem\nabout your short-term memory indexes,\nbut I realized you'd probably read this\nand forget the point by the next paragraph anyway. 😉",
+            "I spent way too long trying to make this website perfect, but the irony is that you’re still the most polished thing on the screen. Maybe I should have just put a mirror here instead. 🪞"
+        ];
+
+        let loggedPoemCount = 0;
+        function renderPoetryStars() {
+            const arena = document.getElementById('star-field');
+            if (arena.innerHTML !== '') return;
+
+            const matrixOffsets = [
+                { x: 12, y: 14 }, { x: 38, y: 10 }, { x: 64, y: 15 }, { x: 86, y: 12 },
+                { x: 20, y: 44 }, { x: 48, y: 38 }, { x: 76, y: 42 },
+                { x: 15, y: 74 }, { x: 50, y: 78 }, { x: 82, y: 70 }
+            ];
+
+            structuredPoems.forEach((contentBlock, idx) => {
+                let interactiveNode = document.createElement('div');
+                interactiveNode.className = 'poetry-star';
+                interactiveNode.style.left = matrixOffsets[idx].x + '%';
+                interactiveNode.style.top = matrixOffsets[idx].y + '%';
+                interactiveNode.onclick = () => triggerPoetryModal(contentBlock, interactiveNode);
+                arena.appendChild(interactiveNode);
+            });
+        }
+
+        function triggerPoetryModal(textPayload, elementRef) {
+            SoundEngine.play('chime');
+            document.getElementById('poetry-content').innerText = textPayload;
+            document.getElementById('poetry-modal').classList.add('show');
+            elementRef.style.opacity = '0.12';
+            elementRef.style.pointerEvents = 'none';
+            loggedPoemCount++;
+
+            if (loggedPoemCount === structuredPoems.length) {
+                document.getElementById('btn-sec-5').classList.remove('hidden');
+            }
+        }
+
+        function closePoetry() {
+            SoundEngine.play('click');
+            document.getElementById('poetry-modal').classList.remove('show');
+        }
+
+        /* =========================================
+           SECTION 6: METRIC BADGES ANIMATION
+        ========================================= */
+        function triggerBadgeAnimations() {
+            const badges = document.querySelectorAll('.badge-card');
+            badges.forEach((targetBox, sequentialIndex) => {
+                setTimeout(() => {
+                    SoundEngine.play('click');
+                    targetBox.classList.add('reveal');
+                }, sequentialIndex * 200 + 200);
+            });
+        }
+
+        /* =========================================
+           SECTION 7: DECRYPTION KEY VALUATIONS
+        ========================================= */
+        function checkPassword() {
+            const parsingAttempt = document.getElementById('password').value.toLowerCase().trim();
+            if (parsingAttempt === 'sara') {
+                SoundEngine.play('success');
+                goTo('7-msg');
+            } else {
+                SoundEngine.play('error');
+                const triggerAlert = document.getElementById('pw-error');
+                triggerAlert.style.opacity = '1';
+                setTimeout(() => triggerAlert.style.opacity = '0', 2000);
+            }
+        }
+
+        /* =========================================
+           SECTION 8: HIGH-END ENGINE GAME LOOP
+        ========================================= */
+        let macroOrbInterval;
+        function startupGameLoop() {
+            const movingTarget = document.getElementById('catch-orb');
+            const boundingBox = document.getElementById('game-area');
+
+            macroOrbInterval = setInterval(() => {
+                const structuralX = Math.random() * (boundingBox.offsetWidth - 50);
+                const structuralY = Math.random() * (boundingBox.offsetHeight - 50);
+                movingTarget.style.transform = `translate(${structuralX}px, ${structuralY}px)`;
+                movingTarget.style.transition = 'transform 0.7s cubic-bezier(0.25, 1, 0.5, 1)';
+            }, 850);
+        }
+
+        function hitTarget() {
+            clearInterval(macroOrbInterval);
+            SoundEngine.play('success');
+            document.getElementById('catch-orb').style.display = 'none';
+            goTo(10);
+        }
+
+        /* =========================================
+           SECTION 9: SYSTEM EASTER EGGS
+        ========================================= */
+        let countsOfEasterClicks = 0;
+        function discoverEasterEgg() {
+            countsOfEasterClicks++;
+            if (countsOfEasterClicks === 1) {
+                SoundEngine.play('chime');
+                const targetAlert = document.getElementById('easter-egg-notification');
+                targetAlert.classList.add('popup');
+                setTimeout(() => targetAlert.classList.remove('popup'), 3000);
+            }
+        }
+
+        /* =========================================
+           SECTION 10: CINEMATIC CONCLUSION OUTRO
+        ========================================= */
+            const terminationManifest = [
+"Before you leave...",
+"I have just one request.",
+"Don't overthink this website.",
+"Don't try to find hidden meanings everywhere. 😌",
+"It's simply a thank you, but not an ordinary one...",
+"Wrapped in HTML, CSS, JavaScript...",
+"And probably a few too many cups of coffee. ☕",
+"",
+"Although...",
+"There's one thing I'm genuinely curious about...",
+"Which part made you smile the most?",
+"",
+"Was it the stars? ✨",
+"The poems? 🌙",
+"The memories? 📸",
+"Or my terrible Dad jokes? 😂",
+"",
+"Whenever you get the time...",
+"I'd love to know.",
+"",
+"Until then...",
+"Take care of yourself.",
+"Allah Hafiz, Sara. 🤍🌙"
+];
+
+    
+
+        async function executeCinematicOutro() {
+            const textPlacer = document.getElementById('final-typewriter');
+
+            for (let i = 0; i < terminationManifest.length; i++) {
+                let currentLine = terminationManifest[i];
+                textPlacer.innerHTML = ''; 
+                
+                textPlacer.style.opacity = '1';
+                textPlacer.style.filter = 'blur(0px)';
+
+                for (let j = 0; j < currentLine.length; j++) {
+                    textPlacer.innerHTML += currentLine.charAt(j);
+                    SoundEngine.play('typewriter');
+                    await new Promise(r => setTimeout(r, 45));
+                }
+
+                await new Promise(r => setTimeout(r, 2200));
+                
+                textPlacer.style.transition = 'opacity 0.6s ease, filter 0.6s ease';
+                textPlacer.style.opacity = '0';
+                textPlacer.style.filter = 'blur(8px)';
+                await new Promise(r => setTimeout(r, 700));
+            }
+
+            assembleConstellationMatrix();
+        }
+
+        function assembleConstellationMatrix() {
+            const viewportSky = document.getElementById('final-sky');
+
+            const mappingVector = [
+                // S
+                { x: 22, y: 38 }, { x: 18, y: 40 }, { x: 16, y: 44 }, { x: 18, y: 48 }, { x: 22, y: 50 }, { x: 24, y: 54 }, { x: 22, y: 58 }, { x: 16, y: 60 },
+                // A
+                { x: 36, y: 60 }, { x: 38, y: 50 }, { x: 40, y: 42 }, { x: 42, y: 38 }, { x: 44, y: 42 }, { x: 46, y: 50 }, { x: 48, y: 60 }, { x: 38, y: 52 }, { x: 46, y: 52 },
+                // R
+                { x: 58, y: 60 }, { x: 58, y: 48 }, { x: 58, y: 38 }, { x: 62, y: 38 }, { x: 66, y: 40 }, { x: 66, y: 46 }, { x: 62, y: 48 }, { x: 64, y: 54 }, { x: 67, y: 60 },
+                // A
+                { x: 78, y: 60 }, { x: 80, y: 50 }, { x: 82, y: 42 }, { x: 84, y: 38 }, { x: 86, y: 42 }, { x: 88, y: 50 }, { x: 90, y: 60 }, { x: 80, y: 52 }, { x: 88, y: 52 }
+            ];
+
+            const clusterNodes = [];
+
+            mappingVector.forEach(() => {
+                let nodeInstance = document.createElement('div');
+                nodeInstance.className = 'constellation-node';
+                nodeInstance.style.left = Math.random() * 100 + 'vw';
+                nodeInstance.style.top = Math.random() * 100 + 'vh';
+                viewportSky.appendChild(nodeInstance);
+                clusterNodes.push(nodeInstance);
+            });
+
+            setTimeout(() => {
+                SoundEngine.play('success');
+                clusterNodes.forEach((node, positionIdx) => {
+                    node.style.left = mappingVector[positionIdx].x + 'vw';
+                    node.style.top = mappingVector[positionIdx].y + 'vh';
+                    node.style.boxShadow = '0 0 14px 4px rgba(244,63,94,0.8), 0 0 4px #fff';
+                    node.style.background = '#ffffff';
+                });
+            }, 600);
+
+            setTimeout(() => {
+                viewportSky.style.opacity = '0';
+                viewportSky.style.transition = 'opacity 2.5s ease';
+                setTimeout(() => {
+                    document.getElementById('final-msg-node').style.opacity = '0.9';
+                }, 2000);
+            }, 7500);
+        }
+    </script>
+</body>
+
+</html>
